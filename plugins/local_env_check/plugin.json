@@ -1,0 +1,9 @@
+{
+  "id": "local_env_check",
+  "name": "SSH & Dotfile Permission Check",
+  "description": "Проверяет безопасные права доступа к ~/.ssh и ключевым файлам пользователя",
+  "entry": "main.py",
+  "runtime": "python",
+  "source": "builtin",
+  "inputs": []
+}

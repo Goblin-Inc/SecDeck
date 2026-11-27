@@ -1,0 +1,15 @@
+{
+  "id": "hash_dir",
+  "name": "File Integrity Hasher",
+  "description": "Вычисляет SHA-256 контрольные суммы файлов в указанной папке (контроль целостности)",
+  "entry": "main.py",
+  "runtime": "python",
+  "source": "builtin",
+  "inputs": [
+    {
+      "name": "target",
+      "label": "Путь к папке или файлу",
+      "default": "."
+    }
+  ]
+}

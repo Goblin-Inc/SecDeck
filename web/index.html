@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecDeck — Modular Cybersecurity & AppSec Hub</title>
+  <link rel="stylesheet" href="/static/styles.css?v=1.0.1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse-dot"></span>
+      <span class="brand-name">SecDeck</span>
+      <span class="tag-ver">v1.0</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-tab="net">NetRadar</button>
+      <button class="nav-btn" data-tab="audit">LeakShield & AppSec</button>
+      <button class="nav-btn" data-tab="host">HostAudit</button>
+      <button class="nav-btn" data-tab="web">WebProbe</button>
+      <button class="nav-btn" data-tab="crypto">CryptoDeck</button>
+      <button class="nav-btn" data-tab="plugins" data-i18n="nav_plugins">Плагины</button>
+    </nav>
+    <div class="row">
+      <button id="btn-lang" class="btn btn-secondary btn-xs" title="Switch language">RU</button>
+      <button id="btn-cmd" class="cmd-trigger" title="Command Palette">
+        <span data-i18n="cmd_btn">Поиск / Команды</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- TAB 1: NETRADAR -->
+    <section id="tab-net" class="tab-panel">
+      <div class="panel-head">
+        <div>
+          <h1>NetRadar <span id="net-host" class="muted-inline"></span></h1>
+          <p class="sub" data-i18n="net_sub">Живая карта активных соединений и открытых портов твоего ПК</p>
+        </div>
+        <div class="row">
+          <button id="btn-net-auto" class="btn btn-secondary">Auto 3s: OFF</button>
+          <button id="btn-net-refresh" class="btn btn-primary" data-i18n="net_refresh">Обновить скан</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label" data-i18n="net_kpi_conns">Активных соединений</span><strong id="kpi-conns">0</strong></div>
+        <div class="kpi"><span class="kpi-label" data-i18n="net_kpi_listen">Слушающих портов</span><strong id="kpi-listen">0</strong></div>
+        <div class="kpi kpi-warn"><span class="kpi-label" data-i18n="net_kpi_exposed">Открыты наружу (0.0.0.0)</span><strong id="kpi-exposed">0</strong></div>
+        <div class="kpi"><span class="kpi-label" data-i18n="net_kpi_remotes">Внешних IP</span><strong id="kpi-remotes">0</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" data-i18n="net_graph_title">Живой граф соединений</div>
+          <canvas id="net-canvas" width="600" height="320"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="net_listen_title">Слушающие порты</div>
+          <div class="scroll-box">
+            <table class="data-table">
+              <thead><tr><th data-i18n="th_port">Порт</th><th data-i18n="th_addr">Адрес</th><th data-i18n="th_proc">Процесс</th><th data-i18n="th_risk">Риск</th><th></th></tr></thead>
+              <tbody id="listen-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-i18n="net_conns_title">Активные сетевые подключения</div>
+        <div class="scroll-box">
+          <table class="data-table">
+            <thead><tr><th data-i18n="th_proc_pid">Процесс (PID)</th><th data-i18n="th_proto">Протокол</th><th data-i18n="th_local">Локальный</th><th data-i18n="th_remote">Удалённый узел</th><th data-i18n="th_status">Статус</th></tr></thead>
+            <tbody id="conns-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEAKSHIELD + CODEAUDIT + AI SANITIZER -->
+    <section id="tab-audit" class="tab-panel hidden">
+      <div class="panel-head">
+        <div>
+          <h1>LeakShield & OWASP CodeAudit</h1>
+          <p class="sub" data-i18n="audit_sub">Поиск утёкших секретов, уязвимостей OWASP в коде и очистка логов перед отправкой в ИИ</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card stack">
+          <div class="card-title" data-i18n="audit_folder_title">Аудит локальной папки / проекта</div>
+          <div class="row">
+            <input id="audit-path" class="grow" placeholder="/path/to/your/project" />
+            <button id="btn-audit-scan" class="btn btn-primary" data-i18n="audit_scan_btn">Сканировать</button>
+            <button id="btn-audit-export" class="btn btn-secondary hidden">📄 .md</button>
+          </div>
+          <div id="audit-summary" class="muted-sm"></div>
+          <div id="audit-findings" class="findings-list"></div>
+        </div>
+
+        <div class="card stack">
+          <div class="card-title" data-i18n="san_title">AI Log Sanitizer (очистка логов перед вставкой в ИИ)</div>
+          <textarea id="sanitize-in" rows="7" data-i18n-placeholder="san_in_ph" placeholder="Вставьте сюда лог ошибки, .env или конфиг с токенами, IP, паролями..."></textarea>
+          <div class="row">
+            <button id="btn-sanitize" class="btn btn-accent" data-i18n="san_btn">Очистить секреты</button>
+            <button id="btn-sanitize-copy" class="btn btn-secondary" data-i18n="san_copy">Копировать чистый лог</button>
+            <span id="sanitize-stats" class="muted-sm"></span>
+          </div>
+          <textarea id="sanitize-out" rows="7" readonly data-i18n-placeholder="san_out_ph" placeholder="Очищенный безопасный вывод появится здесь..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HOST AUDIT -->
+    <section id="tab-host" class="tab-panel hidden">
+      <div class="panel-head">
+        <div>
+          <h1>HostAudit <span id="host-os" class="muted-inline"></span></h1>
+          <p class="sub" data-i18n="host_sub">Чек-ап безопасности твоего ПК: права ~/.ssh, автозапуск, открытые порты и Security Score</p>
+        </div>
+        <div class="row">
+          <button id="btn-host-run" class="btn btn-primary" data-i18n="host_run">Запустить аудит</button>
+          <button id="btn-host-export" class="btn btn-secondary hidden" data-i18n="export_md">📄 Экспорт (.md)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Security Score</span><strong id="host-score">—</strong></div>
+        <div class="kpi"><span class="kpi-label" data-i18n="kpi_grade">Оценка</span><strong id="host-grade">—</strong></div>
+        <div class="kpi"><span class="kpi-label" data-i18n="host_kpi_auto">Элементов автозапуска</span><strong id="host-autostart-cnt">0</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" data-i18n="host_checks_title">Результаты проверок</div>
+          <div id="host-checks" class="findings-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="host_auto_title">Автозапуск пользователя</div>
+          <div class="scroll-box">
+            <table class="data-table">
+              <thead><tr><th data-i18n="th_name">Имя</th><th data-i18n="th_type">Тип</th></tr></thead>
+              <tbody id="host-autostart-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WEB PROBE -->
+    <section id="tab-web" class="tab-panel hidden">
+      <div class="panel-head">
+        <div>
+          <h1>WebProbe</h1>
+          <p class="sub" data-i18n="web_sub">Пассивный аудит своих сайтов и API: TLS-сертификат, OWASP-заголовки, CORS и Cookies</p>
+        </div>
+      </div>
+
+      <div class="card row wrap">
+        <input id="web-url" class="grow" placeholder="https://example.com" />
+        <button id="btn-web-probe" class="btn btn-primary" data-i18n="web_btn">Проверить сайт</button>
+        <button id="btn-web-export" class="btn btn-secondary hidden" data-i18n="export_md">📄 Экспорт (.md)</button>
+      </div>
+
+      <div id="web-results" class="stack hidden">
+        <div class="kpi-grid">
+          <div class="kpi"><span class="kpi-label" data-i18n="kpi_grade">Оценка</span><strong id="web-grade">—</strong></div>
+          <div class="kpi"><span class="kpi-label" data-i18n="web_kpi_score">Баллы</span><strong id="web-score">0/100</strong></div>
+          <div class="kpi"><span class="kpi-label" data-i18n="web_kpi_status">HTTP Статус</span><strong id="web-status">—</strong></div>
+          <div class="kpi"><span class="kpi-label" data-i18n="web_kpi_tls">TLS / Дней до истечения</span><strong id="web-tls">—</strong></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="web_details_title">Детали TLS и OWASP-заголовков</div>
+          <div id="web-tls-detail" class="muted-sm" style="margin-bottom:10px"></div>
+          <div id="web-checks" class="findings-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CRYPTODECK -->
+    <section id="tab-crypto" class="tab-panel hidden">
+      <div class="panel-head">
+        <div>
+          <h1>CryptoDeck</h1>
+          <p class="sub" data-i18n="crypto_sub">Локальный мини-CyberChef: JWT-аудит, хэши, кодировки, генератор паролей и AES-256-GCM</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card stack">
+          <div class="card-title" data-i18n="jwt_title">JWT Inspector (100% локально)</div>
+          <textarea id="jwt-in" rows="3" data-i18n-placeholder="jwt_ph" placeholder="Вставьте eyJhbGciOi..."></textarea>
+          <button id="btn-jwt" class="btn btn-primary" data-i18n="jwt_btn">Разобрать и проверить JWT</button>
+          <pre id="jwt-out" class="code-out"></pre>
+        </div>
+
+        <div class="card stack">
+          <div class="card-title" data-i18n="pwd_title">Генератор паролей + Энтропия</div>
+          <div class="row">
+            <label class="muted-sm"><span data-i18n="pwd_len">Длина:</span> <input id="pwd-len" type="number" min="8" max="128" value="22" style="width:76px" /></label>
+            <label class="muted-sm"><input id="pwd-sym" type="checkbox" checked /> <span data-i18n="pwd_sym">Спецсимволы</span></label>
+            <button id="btn-pwd-gen" class="btn btn-accent" data-i18n="pwd_btn">Сгенерировать</button>
+          </div>
+          <pre id="pwd-out" class="code-out"></pre>
+        </div>
+
+        <div class="card stack">
+          <div class="card-title" data-i18n="hash_title">Хэши (SHA-256 / SHA-512 / HMAC / bcrypt) & Кодировки</div>
+          <textarea id="hash-in" rows="3" data-i18n-placeholder="hash_ph" placeholder="Текст для хэширования или Base64/Hex..."></textarea>
+          <div class="row wrap">
+            <button id="btn-hash" class="btn btn-primary" data-i18n="hash_btn">Хэшировать</button>
+            <button class="btn btn-secondary codec-btn" data-mode="b64_encode">Base64 →</button>
+            <button class="btn btn-secondary codec-btn" data-mode="b64_decode">← Base64</button>
+            <button class="btn btn-secondary codec-btn" data-mode="hex_encode">Hex →</button>
+            <button class="btn btn-secondary codec-btn" data-mode="hex_decode">← Hex</button>
+          </div>
+          <pre id="hash-out" class="code-out"></pre>
+        </div>
+
+        <div class="card stack">
+          <div class="card-title" data-i18n="aes_title">Шифрование AES-256-GCM (PBKDF2 200k)</div>
+          <textarea id="aes-text" rows="3" data-i18n-placeholder="aes_ph" placeholder="Секретный текст или зашифрованный Base64..."></textarea>
+          <input id="aes-pass" type="password" data-i18n-placeholder="aes_pass_ph" placeholder="Парольная фраза" />
+          <div class="row">
+            <button id="btn-aes-enc" class="btn btn-accent" data-i18n="aes_enc">Зашифровать</button>
+            <button id="btn-aes-dec" class="btn btn-secondary" data-i18n="aes_dec">Расшифровать</button>
+          </div>
+          <pre id="aes-out" class="code-out"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SAFE PLUGINS (INSPECT BEFORE RUN) -->
+    <section id="tab-plugins" class="tab-panel hidden">
+      <div class="panel-head">
+        <div>
+          <h1><span data-i18n="plug_heading">Менеджер плагинов</span> <span class="badge-safe">Inspect-Before-Run</span></h1>
+          <p class="sub" data-i18n="plug_sub">Свои скрипты и импорт с GitHub с автоматическим карантином, аудитом кода и контролем SHA-256</p>
+        </div>
+      </div>
+
+      <div class="card row wrap">
+        <input id="gh-url" class="grow" data-i18n-placeholder="gh_ph" placeholder="https://github.com/owner/repo — импортировать в карантин для проверки" />
+        <button id="btn-gh-import" class="btn btn-primary" data-i18n="plug_import">Импортировать с GitHub</button>
+        <button id="btn-new-plugin" class="btn btn-accent" data-i18n="plug_new">+ Создать плагин</button>
+      </div>
+
+      <div id="plugins-grid" class="plugins-grid"></div>
+
+      <div id="plugin-output-card" class="card hidden">
+        <div class="card-title"><span data-i18n="plug_out_title">Вывод плагина:</span> <span id="plugin-run-name"></span></div>
+        <pre id="plugin-run-out" class="code-out"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- INSPECT PLUGIN MODAL -->
+  <div id="inspect-modal" class="modal hidden">
+    <div class="card modal-card">
+      <div class="row between">
+        <h2 id="inspect-title" style="margin:0" data-i18n="insp_title">Инспекция плагина</h2>
+        <span id="inspect-risk" class="risk-pill"></span>
+      </div>
+      <p id="inspect-meta" class="muted-sm"></p>
+      <div id="inspect-findings" class="findings-list" style="max-height:180px"></div>
+      <div class="card-title" style="margin-top:10px" data-i18n="insp_code_title">Исходный код плагина</div>
+      <pre id="inspect-code" class="code-out" style="max-height:240px"></pre>
+      <div class="row end" style="margin-top:12px">
+        <button id="btn-inspect-close" class="btn btn-secondary" data-i18n="btn_close">Закрыть</button>
+        <button id="btn-inspect-trust" class="btn btn-accent">✓ Доверять этому SHA-256</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE LOCAL PLUGIN MODAL -->
+  <div id="create-plug-modal" class="modal hidden">
+    <div class="card modal-card">
+      <h2 style="margin-top:0" data-i18n="plug_create_title">Создать локальный плагин</h2>
+      <form id="create-plug-form" class="stack">
+        <div class="row wrap">
+          <input id="cp-id" data-i18n-placeholder="cp_id_ph" placeholder="id_плагина (например: my_check)" required />
+          <input id="cp-name" class="grow" data-i18n-placeholder="cp_name_ph" placeholder="Название плагина" required />
+          <select id="cp-runtime" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px;">
+            <option value="python">Python</option>
+            <option value="bash">Bash</option>
+          </select>
+        </div>
+        <input id="cp-desc" data-i18n-placeholder="cp_desc_ph" placeholder="Краткое описание" />
+        <textarea id="cp-code" rows="9" placeholder="print('Hello from SecDeck plugin!')" required></textarea>
+        <div class="row end">
+          <button type="button" id="btn-cp-cancel" class="btn btn-secondary" data-i18n="btn_cancel">Отмена</button>
+          <button type="submit" class="btn btn-accent" data-i18n="cp_submit">Создать в карантине</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CTRL+K COMMAND PALETTE -->
+  <div id="cmd-modal" class="modal hidden">
+    <div class="card cmd-card">
+      <input id="cmd-input" class="cmd-input" data-i18n-placeholder="cmd_ph" placeholder="Введите команду, модуль или плагин..." />
+      <div id="cmd-list" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js?v=1.0.1"></script>
+</body>
+</html>

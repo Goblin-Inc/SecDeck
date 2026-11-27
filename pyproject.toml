@@ -1,0 +1,9 @@
+[project]
+name = "secdeck"
+version = "1.0.0"
+description = "Modular Local Cybersecurity & AppSec Hub with Inspect-Before-Run GitHub Plugin Manager"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
