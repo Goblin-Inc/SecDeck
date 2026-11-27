@@ -62,12 +62,12 @@ Security engineers and developers constantly juggle risky online tools (`jwt.io`
 
 ```mermaid
 flowchart LR
-    A["Local Script / GitHub URL"] --> B["Quarantine (Execution Blocked)"]
-    B --> C["Static Risk Auditor + Code Preview"]
-    C --> D{"User Reviews & Trusts?"}
-    D -- "Yes" --> E["Pin SHA-256 Hash"]
-    E --> F["Sandboxed Run (Timeout + Clean Env)"]
-    F -. "Any 1-Byte File Change" .-> B
+    A[Local Script or GitHub URL] --> B[Quarantine - Blocked]
+    B --> C[Static Risk Audit and Code Preview]
+    C --> D{User Approves?}
+    D -->|Yes| E[Pin SHA-256 Hash]
+    E --> F[Isolated Run with Timeout]
+    F -.->|1-Byte Tamper| B
 ```
 
 ### Creating Your Own Plugin (30 seconds)
